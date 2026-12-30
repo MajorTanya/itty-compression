@@ -1,8 +1,10 @@
 // noinspection DuplicatedCode
 
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { gzipCompression } from '../src';
 import { ACCEPT_ENCODING, CONTENT_ENCODING, GZIP, VARY } from '../src/util/constants';
+import { chunkedTestResponse } from './util/chunkedTestResponse';
 
 describe('gzipCompression with intermediate Response', () => {
   it('should not compress if Accept-Encoding is not set', async () => {
@@ -215,5 +217,21 @@ describe('gzipCompression with intermediate Response', () => {
     expect(output.statusText).not.toStrictEqual(input.statusText);
     expect(output.statusText).toStrictEqual(options.statusText);
     expect(output.statusText).toStrictEqual('Accepted');
+  });
+
+  it('should compress every chunk of a streamed body with gzip', async () => {
+    const request = new Request('https://example.com');
+    request.headers.set(ACCEPT_ENCODING, GZIP);
+
+    const input = chunkedTestResponse('Test ', 'Response');
+
+    const output = await gzipCompression(input, request);
+
+    expect(output).toBeInstanceOf(Response);
+    expect(output).not.toBe(input);
+    expect(output.headers.get(CONTENT_ENCODING)).toStrictEqual(GZIP);
+
+    const body = gunzipSync(await output.arrayBuffer()).toString();
+    expect(body).toStrictEqual('Test Response');
   });
 });

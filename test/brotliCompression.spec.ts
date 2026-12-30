@@ -1,8 +1,10 @@
 // noinspection DuplicatedCode
 
+import { brotliDecompressSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { brotliCompression } from '../src';
 import { ACCEPT_ENCODING, BROTLI, CONTENT_ENCODING, VARY } from '../src/util/constants';
+import { chunkedTestResponse } from './util/chunkedTestResponse';
 
 describe('brotliCompression with intermediate Response', () => {
   it('should not compress if Accept-Encoding is not set', async () => {
@@ -215,5 +217,21 @@ describe('brotliCompression with intermediate Response', () => {
     expect(output.statusText).not.toStrictEqual(input.statusText);
     expect(output.statusText).toStrictEqual(options.statusText);
     expect(output.statusText).toStrictEqual('Accepted');
+  });
+
+  it('should compress every chunk of a streamed body with brotli', async () => {
+    const request = new Request('https://example.com');
+    request.headers.set(ACCEPT_ENCODING, BROTLI);
+
+    const input = chunkedTestResponse('Test ', 'Response');
+
+    const output = await brotliCompression(input, request);
+
+    expect(output).toBeInstanceOf(Response);
+    expect(output).not.toBe(input);
+    expect(output.headers.get(CONTENT_ENCODING)).toStrictEqual(BROTLI);
+
+    const body = brotliDecompressSync(await output.arrayBuffer()).toString();
+    expect(body).toStrictEqual('Test Response');
   });
 });

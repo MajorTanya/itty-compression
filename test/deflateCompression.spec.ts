@@ -1,8 +1,10 @@
 // noinspection DuplicatedCode
 
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { deflateCompression } from '../src';
 import { ACCEPT_ENCODING, CONTENT_ENCODING, DEFLATE, VARY } from '../src/util/constants';
+import { chunkedTestResponse } from './util/chunkedTestResponse';
 
 describe('deflateCompression with intermediate Response', () => {
   it('should not compress if Accept-Encoding is not set', async () => {
@@ -215,5 +217,21 @@ describe('deflateCompression with intermediate Response', () => {
     expect(output.statusText).not.toStrictEqual(input.statusText);
     expect(output.statusText).toStrictEqual(options.statusText);
     expect(output.statusText).toStrictEqual('Accepted');
+  });
+
+  it('should compress every chunk of a streamed body with gzip', async () => {
+    const request = new Request('https://example.com');
+    request.headers.set(ACCEPT_ENCODING, DEFLATE);
+
+    const input = chunkedTestResponse('Test ', 'Response');
+
+    const output = await deflateCompression(input, request);
+
+    expect(output).toBeInstanceOf(Response);
+    expect(output).not.toBe(input);
+    expect(output.headers.get(CONTENT_ENCODING)).toStrictEqual(DEFLATE);
+
+    const body = inflateSync(await output.arrayBuffer()).toString();
+    expect(body).toStrictEqual('Test Response');
   });
 });

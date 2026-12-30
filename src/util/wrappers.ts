@@ -22,14 +22,10 @@ const wrapper = async (
   input: ReadableStream<Uint8Array> | null,
   algorithm: keyof typeof COMPRESSIONS,
 ): Promise<Buffer<ArrayBuffer> | null> => {
-  return (
-    (await input
-      ?.getReader()
-      .read()
-      .then((result) => {
-        return result.value !== undefined ? COMPRESSIONS[algorithm](result.value) : null;
-      })) ?? null
-  );
+  // read the whole body, not just its first chunk
+  const data = input ? await new Response(input).arrayBuffer() : null;
+
+  return data?.byteLength ? COMPRESSIONS[algorithm](data) : null;
 };
 
 export const brotliWrapper: Compressor = async (
