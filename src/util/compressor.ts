@@ -1,5 +1,5 @@
 import type { Compressor } from './types.js';
-import { ACCEPT_ENCODING, CONTENT_ENCODING, SUPPORTED_ENCODINGS, VARY } from './constants.js';
+import { ACCEPT_ENCODING, CONTENT_ENCODING, CONTENT_LENGTH, SUPPORTED_ENCODINGS, VARY } from './constants.js';
 
 export const handleCompression = async (
   encoding: (typeof SUPPORTED_ENCODINGS)[number],
@@ -23,7 +23,10 @@ export const handleCompression = async (
   // optionsHeaders values take precedent over input header values but fall back to input values
   const body = await compressor(input.body);
 
-  if (body !== null) input.headers.append(CONTENT_ENCODING, encoding);
+  if (body !== null) {
+    input.headers.append(CONTENT_ENCODING, encoding);
+    input.headers.delete(CONTENT_LENGTH);
+  }
 
   return new Response(body, {
     headers: input.headers,
