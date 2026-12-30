@@ -6,6 +6,25 @@ import copy from 'rollup-plugin-copy';
 import fs from 'fs-extra';
 import nodeResolve from '@rollup/plugin-node-resolve';
 
+/**
+ * Emits a CommonJS copy of every declaration file
+ * @returns {import('rollup').Plugin}
+ */
+const cjsTypes = () => ({
+  name: 'cjs-types',
+  generateBundle(_options, bundle) {
+    for (const file of Object.values(bundle)) {
+      if (file.type !== 'asset' || !file.fileName.endsWith('.d.ts')) continue;
+
+      this.emitFile({
+        type: 'asset',
+        fileName: file.fileName.replace(/\.d\.ts$/, '.d.cts'),
+        source: String(file.source).replace(/(['"]\.{1,2}\/[^'"]+)\.js(['"])/g, '$1.cjs$2'),
+      });
+    }
+  },
+});
+
 // scan files to build
 const files = (
   await globby('./src/*.ts', {
@@ -32,9 +51,14 @@ const pkg = await fs.readJSON('./package.json');
 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 pkg.exports = files.reduce((acc, file) => {
   acc[file.shortPath] = {
-    import: file.esm,
-    require: file.cjs,
-    types: file.types,
+    import: {
+      types: file.types,
+      default: file.esm,
+    },
+    require: {
+      types: file.types.replace('.d.ts', '.d.cts'),
+      default: file.cjs,
+    },
   };
 
   return acc;
@@ -64,6 +88,7 @@ export default () => {
     plugins: [
       nodeResolve(),
       typescript({ sourceMap: true, tsconfig: 'tsconfig.build.json' }),
+      cjsTypes(),
       terser(),
       bundleSize(),
       copy({

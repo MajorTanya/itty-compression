@@ -70,29 +70,54 @@
   ],
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "types": "./dist/index.d.ts"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./brotliCompression": {
-      "import": "./dist/brotliCompression.mjs",
-      "require": "./dist/brotliCompression.cjs",
-      "types": "./dist/brotliCompression.d.ts"
+      "import": {
+        "types": "./dist/brotliCompression.d.ts",
+        "default": "./dist/brotliCompression.mjs"
+      },
+      "require": {
+        "types": "./dist/brotliCompression.d.cts",
+        "default": "./dist/brotliCompression.cjs"
+      }
     },
     "./deflateCompression": {
-      "import": "./dist/deflateCompression.mjs",
-      "require": "./dist/deflateCompression.cjs",
-      "types": "./dist/deflateCompression.d.ts"
+      "import": {
+        "types": "./dist/deflateCompression.d.ts",
+        "default": "./dist/deflateCompression.mjs"
+      },
+      "require": {
+        "types": "./dist/deflateCompression.d.cts",
+        "default": "./dist/deflateCompression.cjs"
+      }
     },
     "./gzipCompression": {
-      "import": "./dist/gzipCompression.mjs",
-      "require": "./dist/gzipCompression.cjs",
-      "types": "./dist/gzipCompression.d.ts"
+      "import": {
+        "types": "./dist/gzipCompression.d.ts",
+        "default": "./dist/gzipCompression.mjs"
+      },
+      "require": {
+        "types": "./dist/gzipCompression.d.cts",
+        "default": "./dist/gzipCompression.cjs"
+      }
     },
     "./negotiatedCompression": {
-      "import": "./dist/negotiatedCompression.mjs",
-      "require": "./dist/negotiatedCompression.cjs",
-      "types": "./dist/negotiatedCompression.d.ts"
+      "import": {
+        "types": "./dist/negotiatedCompression.d.ts",
+        "default": "./dist/negotiatedCompression.mjs"
+      },
+      "require": {
+        "types": "./dist/negotiatedCompression.d.cts",
+        "default": "./dist/negotiatedCompression.cjs"
+      }
     }
   },
   "overrides": {
