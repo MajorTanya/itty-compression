@@ -46,6 +46,7 @@ export default [
         },
       ],
       '@stylistic/semi': ['error', 'always'],
+      '@typescript-eslint/no-unnecessary-type-annotations': 'off',
       'prefer-const': 'error',
     },
   },

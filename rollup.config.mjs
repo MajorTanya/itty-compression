@@ -12,6 +12,7 @@ const files = (
     ignoreFiles: ['**/*.spec.ts', 'example', 'util'],
   })
 )
+  .map((path) => path.replace(/^(\.\/)?/, './'))
   .map((path) => ({
     path,
     shortPath: path.replace(/(\/src)|(\.ts)/g, '').replace('./index', '.'),
