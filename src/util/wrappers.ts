@@ -11,7 +11,7 @@ import type { Compressor } from './types.js';
 
 const COMPRESSIONS: Record<
   (typeof SUPPORTED_ENCODINGS)[number],
-  (input: InputType, options?: BrotliOptions | ZlibOptions) => Buffer
+  (input: InputType, options?: BrotliOptions | ZlibOptions) => Buffer<ArrayBuffer>
 > = {
   br: brotliCompressSync,
   gzip: gzipSync,
@@ -21,7 +21,7 @@ const COMPRESSIONS: Record<
 const wrapper = async (
   input: ReadableStream<Uint8Array> | null,
   algorithm: keyof typeof COMPRESSIONS,
-): Promise<Buffer | null> => {
+): Promise<Buffer<ArrayBuffer> | null> => {
   return (
     (await input
       ?.getReader()
@@ -32,11 +32,14 @@ const wrapper = async (
   );
 };
 
-export const brotliWrapper: Compressor = async (input: ReadableStream<Uint8Array> | null): Promise<Buffer | null> =>
-  wrapper(input, 'br');
+export const brotliWrapper: Compressor = async (
+  input: ReadableStream<Uint8Array> | null,
+): Promise<Buffer<ArrayBuffer> | null> => wrapper(input, 'br');
 
-export const deflateWrapper: Compressor = async (input: ReadableStream<Uint8Array> | null): Promise<Buffer | null> =>
-  wrapper(input, 'deflate');
+export const deflateWrapper: Compressor = async (
+  input: ReadableStream<Uint8Array> | null,
+): Promise<Buffer<ArrayBuffer> | null> => wrapper(input, 'deflate');
 
-export const gzipWrapper: Compressor = async (input: ReadableStream<Uint8Array> | null): Promise<Buffer | null> =>
-  wrapper(input, 'gzip');
+export const gzipWrapper: Compressor = async (
+  input: ReadableStream<Uint8Array> | null,
+): Promise<Buffer<ArrayBuffer> | null> => wrapper(input, 'gzip');
