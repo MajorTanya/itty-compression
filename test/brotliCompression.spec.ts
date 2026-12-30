@@ -3,7 +3,7 @@
 import { brotliDecompressSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { brotliCompression } from '../src';
-import { ACCEPT_ENCODING, BROTLI, CONTENT_ENCODING, VARY } from '../src/util/constants';
+import { ACCEPT_ENCODING, BROTLI, CONTENT_ENCODING, CONTENT_LENGTH, VARY } from '../src/util/constants';
 import { chunkedTestResponse } from './util/chunkedTestResponse';
 
 describe('brotliCompression with intermediate Response', () => {
@@ -233,5 +233,21 @@ describe('brotliCompression with intermediate Response', () => {
 
     const body = brotliDecompressSync(await output.arrayBuffer()).toString();
     expect(body).toStrictEqual('Test Response');
+  });
+
+  it('should delete the Content-Length header after compression', async () => {
+    const request = new Request('https://example.com');
+    request.headers.set(ACCEPT_ENCODING, BROTLI);
+
+    const input = new Response('Test Response');
+    input.headers.set(CONTENT_LENGTH, '1234556');
+
+    const output = await brotliCompression(input, request);
+    expect(output).toBeInstanceOf(Response);
+    expect(output).not.toBe(input);
+    expect(output.body).not.toBe(input.body);
+
+    expect(output.headers.get(CONTENT_ENCODING)).toStrictEqual(BROTLI);
+    expect(output.headers.get(CONTENT_LENGTH)).toBeNull();
   });
 });

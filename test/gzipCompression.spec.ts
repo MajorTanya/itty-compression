@@ -3,7 +3,7 @@
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { gzipCompression } from '../src';
-import { ACCEPT_ENCODING, CONTENT_ENCODING, GZIP, VARY } from '../src/util/constants';
+import { ACCEPT_ENCODING, CONTENT_ENCODING, CONTENT_LENGTH, GZIP, VARY } from '../src/util/constants';
 import { chunkedTestResponse } from './util/chunkedTestResponse';
 
 describe('gzipCompression with intermediate Response', () => {
@@ -233,5 +233,21 @@ describe('gzipCompression with intermediate Response', () => {
 
     const body = gunzipSync(await output.arrayBuffer()).toString();
     expect(body).toStrictEqual('Test Response');
+  });
+
+  it('should delete the Content-Length header after compression', async () => {
+    const request = new Request('https://example.com');
+    request.headers.set(ACCEPT_ENCODING, GZIP);
+
+    const input = new Response('Test Response');
+    input.headers.set(CONTENT_LENGTH, '1234556');
+
+    const output = await gzipCompression(input, request);
+    expect(output).toBeInstanceOf(Response);
+    expect(output).not.toBe(input);
+    expect(output.body).not.toBe(input.body);
+
+    expect(output.headers.get(CONTENT_ENCODING)).toStrictEqual(GZIP);
+    expect(output.headers.get(CONTENT_LENGTH)).toBeNull();
   });
 });
